@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+<title>Chúc Em Thi Tốt 💕</title>
+
+<!-- Tailwind CDN -->
+<script src="https://cdn.tailwindcss.com"></script>
+<!-- Confetti / Fireworks library -->
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+<!-- Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,600&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --bg-pink:#FFF0F5;
+    --bg-mint:#F0FFF0;
+    --rose-gold:#9B5468;     /* darkened from pure rose gold for WCAG AA on light bg */
+    --deep-violet:#4A2E5C;   /* darkened deep violet for AA contrast */
+    --glass-border: rgba(255,255,255,0.45);
+    --glass-bg: rgba(255,255,255,0.40);
+    --accent: #C98AA0;
+  }
+
+  *{ box-sizing: border-box; }
+  html,body{ margin:0; padding:0; }
+  body{
+    font-family:'Quicksand', sans-serif;
+    background: linear-gradient(135deg, var(--bg-pink) 0%, var(--bg-mint) 100%);
+    color: var(--deep-violet);
+    min-height:100vh;
+    overflow-x:hidden;
+  }
+  .font-display{ font-family:'Playfair Display', serif; }
+
+  .glass{
+    background: var(--glass-bg);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--glass-border);
+    box-shadow: 0 8px 32px rgba(155, 84, 104, 0.15), 0 1px 2px rgba(255,255,255,0.4) inset;
+  }
+
+  .will-anim{ will-change: transform, opacity; }
+
+  /* ---------- LOGIN SCREEN ---------- */
+  #login-screen{
+    position:fixed; inset:0; z-index:50;
+    display:flex; align-items:center; justify-content:center;
+    transition: opacity 800ms ease, filter 800ms ease;
+  }
+  #login-screen.fade-out{ opacity:0; filter: blur(8px); pointer-events:none; }
+
+  @keyframes pulseSoft{
+    0%,100%{ box-shadow: 0 0 0 0 rgba(201,138,160,0.55); }
+    50%{ box-shadow: 0 0 0 14px rgba(201,138,160,0); }
+  }
+  .btn-pulse{ animation: pulseSoft 2.4s ease-out infinite; }
+
+  .shake{ animation: shakeErr 420ms ease; }
+  @keyframes shakeErr{
+    0%,100%{ transform: translateX(0); }
+    20%{ transform: translateX(-8px); }
+    40%{ transform: translateX(8px); }
+    60%{ transform: translateX(-6px); }
+    80%{ transform: translateX(6px); }
+  }
+
+  /* ---------- MAIN SCREEN ---------- */
+  #main-screen{ opacity:0; transform: scale(0.96); }
+  #main-screen.enter{
+    opacity:1; transform: scale(1);
+    transition: opacity 900ms ease, transform 900ms ease;
+  }
+
+  /* ambient particles */
+  #particle-layer{ position:fixed; inset:0; overflow:hidden; pointer-events:none; z-index:0; }
+  .heart-particle{
+    position:absolute;
+    bottom:-40px;
+    color: var(--accent);
+    will-change: transform, opacity;
+    animation-name: floatUp;
+    animation-timing-function: ease-in;
+    animation-iteration-count: infinite;
+  }
+  @keyframes floatUp{
+    0%{ transform: translateY(0) translateX(0) rotate(0deg); opacity:0; }
+    10%{ opacity: var(--op, 0.5); }
+    50%{ transform: translateY(-55vh) translateX(var(--drift,15px)) rotate(15deg); }
+    90%{ opacity: var(--op, 0.5); }
+    100%{ transform: translateY(-110vh) translateX(calc(var(--drift,15px)*-1)) rotate(-10deg); opacity:0; }
+  }
+
+  /* typing cursor */
+  .typing-cursor{
+    display:inline-block; width:2px; margin-left:2px;
+    background: var(--rose-gold);
+    animation: blink 0.9s steps(1) infinite;
+  }
+  @keyframes blink{ 0%,49%{opacity:1;} 50%,100%{opacity:0;} }
+
+  /* countdown digit pop */
+  .count-box{ transition: transform 200ms ease; }
+  .count-pop{ transform: scale(1.12); }
+
+  /* ---------- IMAGE FRAME / SLIDER ---------- */
+  .photo-frame{
+    position:relative;
+    aspect-ratio: 4/5;
+    border-radius: 1.5rem;
+    overflow:hidden;
+    border: 1px solid rgba(255,255,255,0.55);
+    box-shadow:
+      0 2px 6px rgba(155,84,104,0.18),
+      0 18px 40px -10px rgba(155,84,104,0.35),
+      0 0 0 1px rgba(255,255,255,0.25) inset;
+  }
+  .photo-frame .sheen{
+    position:absolute; inset:0;
+    background: linear-gradient(120deg, transparent 35%, rgba(255,255,255,0.45) 50%, transparent 65%);
+    transform: translateX(-120%);
+    transition: transform 700ms ease;
+    pointer-events:none;
+    mix-blend-mode: screen;
+  }
+  .photo-frame:hover .sheen{ transform: translateX(120%); }
+
+  .slide-img{
+    position:absolute; inset:0; width:100%; height:100%;
+    object-fit:cover; opacity:0;
+    transition: opacity 900ms ease;
+    will-change: opacity, transform;
+  }
+  .slide-img.active{ opacity:1; }
+  .slide-img.kenburns{
+    animation: kenburns 16s ease-in-out infinite alternate;
+  }
+  @keyframes kenburns{
+    0%{ transform: scale(1) translate(0,0); }
+    100%{ transform: scale(1.12) translate(-2%, -2%); }
+  }
+
+  .dot{
+    width:8px; height:8px; border-radius:50%;
+    background: rgba(74,46,92,0.25);
+    transition: all 250ms ease;
+  }
+  .dot.active{ background: var(--rose-gold); width:22px; border-radius:5px; }
+
+  .sparkle{
+    position:absolute; width:6px; height:6px; border-radius:50%;
+    background: white; opacity:0;
+    animation: sparkleAnim 2.6s ease-in-out infinite;
+    pointer-events:none;
+  }
+  @keyframes sparkleAnim{
+    0%,100%{ opacity:0; transform: scale(0.4); }
+    50%{ opacity:0.9; transform: scale(1.1); }
+  }
+  .light-leak{
+    position:absolute; inset:0; pointer-events:none;
+    background: radial-gradient(circle at 75% 15%, rgba(255,255,255,0.5), transparent 45%);
+    mix-blend-mode: screen;
+  }
+
+  /* ---------- LETTER MODAL ---------- */
+  #letter-overlay{
+    position:fixed; inset:0; z-index:60;
+    background: rgba(74,46,92,0.35);
+    backdrop-filter: blur(4px);
+    display:flex; align-items:flex-end; justify-content:center;
+    opacity:0; pointer-events:none;
+    transition: opacity 400ms ease;
+  }
+  #letter-overlay.show{ opacity:1; pointer-events:auto; }
+  #letter-modal{
+    transform: translateY(100%);
+    transition: transform 550ms cubic-bezier(.2,.8,.2,1);
+    max-height: 86vh;
+  }
+  #letter-overlay.show #letter-modal{ transform: translateY(0); }
+
+  ::-webkit-scrollbar{ width:6px; }
+  ::-webkit-scrollbar-thumb{ background: rgba(155,84,104,0.4); border-radius:10px; }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  }
+</style>
+</head>
+<body>
+
+<div id="app">
+
+  <!-- ============ PHÂN HỆ 1: LOGIN SECURITY ============ -->
+  <section id="login-screen">
+    <div class="glass will-anim rounded-3xl px-8 py-10 sm:px-12 sm:py-14 max-w-sm w-[90%] text-center">
+      <div class="text-4xl mb-3">💌</div>
+      <h1 class="font-display text-2xl sm:text-3xl mb-1" style="color:var(--deep-violet)">Gửi riêng cho em</h1>
+      <p class="text-sm mb-6 opacity-80">Nhập mật khẩu bí mật của chúng mình để mở khoá nhé</p>
+
+      <input id="password-input" type="password" inputmode="text" autocomplete="off"
+        placeholder="Mật khẩu..."
+        class="w-full px-4 py-3 rounded-xl border border-white/60 bg-white/60 focus:outline-none focus:ring-2 focus:ring-[var(--accent)] text-center tracking-wide mb-2" />
+      <p id="login-error" class="text-xs h-4 mb-3" style="color:#B0405A;"></p>
+
+      <button id="login-btn"
+        class="btn-pulse w-full py-3 rounded-xl font-semibold text-white transition-transform active:scale-95"
+        style="background: linear-gradient(135deg, var(--accent), var(--rose-gold));">
+        Mở lời chúc 💕
+      </button>
+    </div>
+  </section>
+
+  <!-- ============ PHÂN HỆ 2: DASHBOARD ============ -->
+  <main id="main-screen" class="hidden relative min-h-screen px-4 sm:px-8 py-10 sm:py-16">
+    <div id="particle-layer"></div>
+
+    <div class="relative z-10 max-w-3xl mx-auto">
+
+      <header class="text-center mb-10">
+        <p class="uppercase text-xs tracking-[0.25em] mb-2" style="color:var(--rose-gold)">gửi đến người anh yêu thương nhất</p>
+        <h1 class="font-display text-3xl sm:text-4xl font-bold" style="color:var(--deep-violet)">Cố lên, thiên thần của anh! 🌷</h1>
+      </header>
+
+      <!-- Ảnh -->
+      <div class="mb-10">
+        <div id="photo-frame" class="photo-frame mx-auto max-w-sm">
+          <div id="slider-track" class="absolute inset-0"></div>
+          <div class="sheen"></div>
+          <div class="light-leak"></div>
+          <div id="sparkle-layer" class="absolute inset-0"></div>
+        </div>
+        <div id="dots" class="flex items-center justify-center gap-2 mt-4"></div>
+      </div>
+
+      <!-- Countdown -->
+      <div class="glass rounded-3xl p-6 sm:p-8 mb-10 text-center">
+        <p class="text-sm mb-4 opacity-80">Còn lại đến ngày em bước vào kỳ thi quan trọng</p>
+        <div id="countdown" class="grid grid-cols-4 gap-2 sm:gap-4 max-w-md mx-auto"></div>
+        <p id="countdown-done" class="hidden font-display text-xl sm:text-2xl mt-4" style="color:var(--rose-gold)">
+          Hôm nay là ngày của em rồi — bình tĩnh và tự tin lên nhé! 🌸
+        </p>
+      </div>
+
+      <!-- Typing wish -->
+      <div class="glass rounded-3xl p-6 sm:p-8 mb-10 min-h-[140px]">
+        <p id="typing-text" class="font-display text-base sm:text-lg leading-relaxed" style="color:var(--deep-violet)"></p>
+      </div>
+
+      <!-- Fireworks button -->
+      <div class="text-center mb-6">
+        <button id="gift-btn"
+          class="px-7 py-4 rounded-2xl font-semibold text-white shadow-lg transition-transform active:scale-95 hover:-translate-y-0.5"
+          style="background: linear-gradient(135deg, var(--rose-gold), var(--deep-violet));">
+          🎁 Mở món quà bí mật của anh
+        </button>
+      </div>
+
+      <footer class="text-center text-xs opacity-60 pb-6">made with 🩷 by anh</footer>
+    </div>
+  </main>
+
+  <!-- ============ LETTER MODAL ============ -->
+  <div id="letter-overlay">
+    <div id="letter-modal" class="glass will-anim w-full sm:max-w-lg sm:mb-10 sm:rounded-3xl rounded-t-3xl p-6 sm:p-8 overflow-y-auto">
+      <div class="flex justify-end">
+        <button id="close-letter" class="text-2xl leading-none opacity-60 hover:opacity-100" aria-label="Đóng">✕</button>
+      </div>
+      <h2 class="font-display text-2xl mb-4 text-center" style="color:var(--deep-violet)">Thư tay gửi em</h2>
+      <div id="letter-content" class="font-display text-[15px] sm:text-base leading-8 whitespace-pre-line" style="color:var(--deep-violet)"></div>
+    </div>
+  </div>
+
+</div>
+
+<audio id="bg-audio" preload="auto"></audio>
+
+<script>
+/* =========================================================
+   CONFIG — chỉnh sửa các giá trị dưới đây theo ý anh
+   ========================================================= */
+const CONFIG = {
+  // Mật khẩu đăng nhập (biệt danh / ngày kỷ niệm...)
+  PASSWORD: "02-11-2011",
+
+  // Ngày thi vào 10 (định dạng ISO: 'YYYY-MM-DDTHH:mm:ss')
+  TARGET_DATE: "2026-06-23T07:00:00",
+
+  // Link nhạc nền (.mp3) — để trống "" nếu chưa có nhạc
+  MUSIC_URL: "https://files.catbox.moe/o5ad3s.mp3",
+
+  // Danh sách ảnh thật của bạn gái — thêm đường dẫn vào đây,
+  // ví dụ: ["images/anh1.jpg", "images/anh2.jpg"]
+  // Hệ thống tự nhận biết 0 / 1 / nhiều ảnh và tự đổi hiệu ứng tương ứng.
+  IMAGES: ["https://files.catbox.moe/8fw4i6.jpg"],
+
+  // Lời chúc hiển thị bằng hiệu ứng gõ chữ
+  TYPING_MESSAGE:
+`Em ơi, anh biết những ngày này em đang cố gắng rất nhiều, có những đêm thức khuya ôn bài, có những lúc mỏi mệt và áp lực. Anh ở đây, dõi theo từng bước em đi, tự hào về sự nỗ lực của em mỗi ngày. Kỳ thi chỉ là một cánh cửa, dù kết quả thế nào, em vẫn luôn là cô gái tuyệt vời nhất trong lòng anh. Hãy tự tin, hít một hơi thật sâu, và làm bài bằng tất cả những gì em đã chuẩn bị nhé. Anh tin em, và anh luôn ở đây chờ em ở phía sau cánh cửa đó. Cố lên, em của anh! 🌷`,
+
+  // Nội dung thư tay hiện ra khi mở "món quà bí mật"
+  LETTER:
+`Em yêu,
+
+Anh ngồi viết những dòng này khi nghĩ về em đang miệt mài với từng trang vở, từng đề toán, từng cấu trúc câu tiếng Anh. Anh muốn em biết rằng dù áp lực thi cử có lớn đến đâu, em không một mình đâu.
+
+Anh tin vào sự chăm chỉ của em, tin vào cách em kiên trì dù mệt vẫn không bỏ cuộc. Ngày thi sắp tới, hãy giữ một tinh thần thật nhẹ nhõm — em đã chuẩn bị đủ rồi.
+
+Chúc em bước vào phòng thi với một trái tim bình tĩnh, một cái đầu tỉnh táo, và luôn nhớ rằng phía sau em luôn có anh.
+
+Yêu em, hôm nay và mãi sau này.
+— Anh của em 💕`
+};
+
+/* =========================================================
+   STATE
+   ========================================================= */
+const state = {
+  currentScreen: "login",      // 'login' | 'main'
+  sliderIndex: 0,
+  sliderTimer: null,
+  countdownTimer: null,
+  typingDone: false,
+};
+
+/* =========================================================
+   DOM REFS
+   ========================================================= */
+const $ = (sel) => document.querySelector(sel);
+const loginScreen   = $("#login-screen");
+const mainScreen    = $("#main-screen");
+const passwordInput = $("#password-input");
+const loginBtn      = $("#login-btn");
+const loginError    = $("#login-error");
+const bgAudio       = $("#bg-audio");
+
+/* =========================================================
+   EVENT HANDLERS (input -> action)
+   ========================================================= */
+function handleLoginSubmit() {
+  const value = passwordInput.value.trim().toLowerCase();
+  const expected = CONFIG.PASSWORD.trim().toLowerCase();
+
+  if (value.length === 0) {
+    showLoginError("Em ơi nhập mật khẩu trước nha 🥺");
+    return;
+  }
+
+  if (value !== expected) {
+    showLoginError("Sai mật khẩu rồi, thử lại xem nào 🔐");
+    return;
+  }
+
+  // Đúng mật khẩu -> phát nhạc ngay trong cùng 1 user-gesture
+  // để vượt qua Autoplay Policy của Chrome/Safari.
+  tryPlayMusic();
+  transitionToMain();
+}
+
+function showLoginError(msg) {
+  loginError.textContent = msg;
+  const card = loginScreen.querySelector(".glass");
+  card.classList.remove("shake");
+  // restart animation
+  void card.offsetWidth;
+  card.classList.add("shake");
+}
+
+loginBtn.addEventListener("click", handleLoginSubmit);
+passwordInput.addEventListener("keydown", (e) => {
+  if (e.key === "Enter") handleLoginSubmit();
+});
+
+/* =========================================================
+   DOM MUTATORS — Login -> Main transition
+   ========================================================= */
+function tryPlayMusic() {
+  if (!CONFIG.MUSIC_URL) return;
+  bgAudio.src = CONFIG.MUSIC_URL;
+  bgAudio.loop = true;
+  bgAudio.volume = 0.6;
+  bgAudio.play().catch(() => {
+    // Nếu trình duyệt vẫn chặn, bỏ qua im lặng — không chặn luồng UX
+  });
+}
+
+function transitionToMain() {
+  state.currentScreen = "main";
+  loginScreen.classList.add("fade-out");
+
+  setTimeout(() => {
+    loginScreen.remove(); // giải phóng DOM/memory
+    mainScreen.classList.remove("hidden");
+    requestAnimationFrame(() => mainScreen.classList.add("enter"));
+    initMainScreen();
+  }, 800);
+}
+
+/* =========================================================
+   MÔ-ĐUN: Ambient particle system (CSS keyframes driven)
+   ========================================================= */
+function initParticles(count = 18) {
+  const layer = $("#particle-layer");
+  const hearts = ["💗","💕","🩷","✨"];
+  for (let i = 0; i < count; i++) {
+    const el = document.createElement("span");
+    const size = Math.floor(Math.random() * 15) + 10; // 10px - 25px
+    const opacity = (Math.random() * 0.4 + 0.3).toFixed(2); // 0.3 - 0.7
+    const drift = (Math.random() * 60 - 30).toFixed(0) + "px";
+    const duration = (Math.random() * 8 + 9).toFixed(1) + "s";
+    const delay = (Math.random() * 10).toFixed(1) + "s";
+    const left = Math.random() * 100;
+
+    el.className = "heart-particle will-anim";
+    el.textContent = hearts[Math.floor(Math.random() * hearts.length)];
+    el.style.left = left + "%";
+    el.style.fontSize = size + "px";
+    el.style.setProperty("--op", opacity);
+    el.style.setProperty("--drift", drift);
+    el.style.animationDuration = duration;
+    el.style.animationDelay = delay;
+    layer.appendChild(el);
+  }
+}
+
+/* =========================================================
+   MÔ-ĐUN 1: Countdown Timer High-Precision
+   ========================================================= */
+function initCountdown() {
+  const target = new Date(CONFIG.TARGET_DATE).getTime();
+  const box = $("#countdown");
+  const doneMsg = $("#countdown-done");
+
+  const units = [
+    { key: "d", label: "Ngày" },
+    { key: "h", label: "Giờ" },
+    { key: "m", label: "Phút" },
+    { key: "s", label: "Giây" },
+  ];
+
+  box.innerHTML = units.map(u => `
+    <div class="count-box glass rounded-xl py-3">
+      <div id="count-${u.key}" class="font-display text-2xl sm:text-3xl font-bold" style="color:var(--rose-gold)">00</div>
+      <div class="text-[11px] sm:text-xs opacity-70 mt-1">${u.label}</div>
+    </div>
+  `).join("");
+
+  function tick() {
+    const now = Date.now();
+    const diff = target - now;
+
+    if (diff <= 0) {
+      clearInterval(state.countdownTimer);
+      box.classList.add("hidden");
+      doneMsg.classList.remove("hidden");
+      return;
+    }
+
+    const d = Math.floor(diff / 86400000);
+    const h = Math.floor((diff % 86400000) / 3600000);
+    const m = Math.floor((diff % 3600000) / 60000);
+    const s = Math.floor((diff % 60000) / 1000);
+
+    updateDigit("count-d", d);
+    updateDigit("count-h", h);
+    updateDigit("count-m", m);
+    updateDigit("count-s", s);
+  }
+
+  function updateDigit(id, value) {
+    const el = document.getElementById(id);
+    const formatted = String(value).padStart(2, "0");
+    if (el.textContent !== formatted) {
+      el.textContent = formatted;
+      el.classList.add("count-pop");
+      setTimeout(() => el.classList.remove("count-pop"), 200);
+    }
+  }
+
+  tick();
+  state.countdownTimer = setInterval(tick, 1000);
+}
+
+/* =========================================================
+   MÔ-ĐUN 2: Typography Typing Effect
+   ========================================================= */
+function initTypingEffect() {
+  const el = $("#typing-text");
+  const text = CONFIG.TYPING_MESSAGE;
+  let i = 0;
+
+  el.innerHTML = `<span id="typed-span"></span><span class="typing-cursor">&nbsp;</span>`;
+  const typedSpan = $("#typed-span");
+
+  function typeChar() {
+    if (i < text.length) {
+      typedSpan.textContent += text.charAt(i);
+      i++;
+      const delay = Math.random() * 25 + 18; // tự nhiên, không đều tay
+      setTimeout(typeChar, delay);
+    } else {
+      state.typingDone = true;
+    }
+  }
+  typeChar();
+}
+
+/* =========================================================
+   MÔ-ĐUN 3: Fireworks + Letter overlay
+   ========================================================= */
+function fireConfetti() {
+  const duration = 2500;
+  const end = Date.now() + duration;
+  const colors = ["#C98AA0", "#9B5468", "#4A2E5C", "#FFD1DC", "#F0FFF0"];
+
+  (function frame() {
+    confetti({
+      particleCount: 4,
+      angle: 60,
+      spread: 65,
+      origin: { x: 0, y: 0.7 },
+      colors,
+    });
+    confetti({
+      particleCount: 4,
+      angle: 120,
+      spread: 65,
+      origin: { x: 1, y: 0.7 },
+      colors,
+    });
+    if (Date.now() < end) requestAnimationFrame(frame);
+  })();
+
+  confetti({
+    particleCount: 120,
+    spread: 100,
+    origin: { y: 0.6 },
+    colors,
+  });
+}
+
+function openLetter() {
+  fireConfetti();
+  $("#letter-content").textContent = CONFIG.LETTER;
+  $("#letter-overlay").classList.add("show");
+}
+
+function closeLetter() {
+  $("#letter-overlay").classList.remove("show");
+}
+
+$("#gift-btn").addEventListener("click", openLetter);
+$("#close-letter").addEventListener("click", closeLetter);
+$("#letter-overlay").addEventListener("click", (e) => {
+  if (e.target.id === "letter-overlay") closeLetter();
+});
+
+/* =========================================================
+   IMAGE SLIDER — tự render dựa trên CONFIG.IMAGES
+   ========================================================= */
+function initImageSlider() {
+  const track = $("#slider-track");
+  const dotsWrap = $("#dots");
+  const sparkleLayer = $("#sparkle-layer");
+  const images = CONFIG.IMAGES;
+
+  // Trường hợp chưa có ảnh -> fallback đẹp, không vỡ layout
+  if (!images || images.length === 0) {
+    track.innerHTML = `
+      <div class="absolute inset-0 flex flex-col items-center justify-center text-center px-6"
+           style="background: linear-gradient(160deg, var(--bg-pink), var(--bg-mint));">
+        <div class="text-5xl mb-3">📷</div>
+        <p class="text-sm opacity-70" style="color:var(--deep-violet)">
+          Thêm ảnh của em vào <code>CONFIG.IMAGES</code><br/>để khung ảnh hiện diện ở đây nhé
+        </p>
+      </div>`;
+    dotsWrap.innerHTML = "";
+    return;
+  }
+
+  // Render tất cả <img>
+  track.innerHTML = images.map((src, idx) => `
+    <img src="${src}" alt="ảnh ${idx + 1}"
+         class="slide-img ${idx === 0 ? "active" : ""} ${images.length === 1 ? "kenburns" : ""}"
+         loading="${idx === 0 ? "eager" : "lazy"}" />
+  `).join("");
+
+  if (images.length === 1) {
+    addSparkles(sparkleLayer);
+    return; // không cần slider logic / dots
+  }
+
+  // Nhiều ảnh -> cross-fade autoplay + dots + swipe
+  dotsWrap.innerHTML = images.map((_, idx) =>
+    `<div class="dot ${idx === 0 ? "active" : ""}" data-idx="${idx}"></div>`
+  ).join("");
+
+  const slides = track.querySelectorAll(".slide-img");
+  const dots = dotsWrap.querySelectorAll(".dot");
+
+  function goTo(idx) {
+    slides[state.sliderIndex].classList.remove("active");
+    dots[state.sliderIndex].classList.remove("active");
+    state.sliderIndex = (idx + images.length) % images.length;
+    slides[state.sliderIndex].classList.add("active");
+    dots[state.sliderIndex].classList.add("active");
+  }
+
+  function next() { goTo(state.sliderIndex + 1); }
+
+  function restartAutoplay() {
+    clearInterval(state.sliderTimer);
+    state.sliderTimer = setInterval(next, 3000);
+  }
+
+  dots.forEach(dot => {
+    dot.addEventListener("click", () => {
+      goTo(parseInt(dot.dataset.idx, 10));
+      restartAutoplay();
+    });
+  });
+
+  // Touch swipe support
+  let touchStartX = 0;
+  const frame = $("#photo-frame");
+  frame.addEventListener("touchstart", (e) => {
+    touchStartX = e.changedTouches[0].screenX;
+  }, { passive: true });
+  frame.addEventListener("touchend", (e) => {
+    const touchEndX = e.changedTouches[0].screenX;
+    const delta = touchEndX - touchStartX;
+    if (Math.abs(delta) > 40) {
+      delta < 0 ? next() : goTo(state.sliderIndex - 1);
+      restartAutoplay();
+    }
+  }, { passive: true });
+
+  restartAutoplay();
+}
+
+function addSparkles(layer, count = 8) {
+  for (let i = 0; i < count; i++) {
+    const s = document.createElement("span");
+    s.className = "sparkle";
+    s.style.left = Math.random() * 90 + 5 + "%";
+    s.style.top = Math.random() * 90 + 5 + "%";
+    s.style.animationDelay = (Math.random() * 2.5).toFixed(1) + "s";
+    layer.appendChild(s);
+  }
+}
+
+/* =========================================================
+   INIT MAIN SCREEN — gọi tất cả mô-đun sau khi unlock
+   ========================================================= */
+function initMainScreen() {
+  initParticles();
+  initCountdown();
+  initTypingEffect();
+  initImageSlider();
+}
+</script>
+
+</body>
+</html>
